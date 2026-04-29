@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Daily Logbook</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f5f4f0;
+    --surface: #ffffff;
+    --surface2: #f0efe9;
+    --border: #e2e0d8;
+    --border2: #cccac0;
+    --text: #1a1916;
+    --muted: #7a786e;
+    --accent: #2d5a27;
+    --accent-light: #e8f0e7;
+    --accent-text: #1a3a16;
+    --warn: #8a4a00;
+    --warn-light: #fef3e2;
+    --danger: #8a1a1a;
+    --danger-light: #fdeaea;
+    --purple: #3d2a6e;
+    --purple-light: #eeebf8;
+    --blue: #1a3a6e;
+    --blue-light: #e8eef8;
+    --radius: 10px;
+    --radius-sm: 6px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    font-size: 15px;
+    line-height: 1.6;
+  }
+  .app {
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 0 16px 80px;
+  }
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 24px 0 16px;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .header-left .app-name {
+    font-size: 11px;
+    font-family: 'DM Mono', monospace;
+    color: var(--muted);
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 2px;
+  }
+  .header-left .day-title {
+    font-size: 22px;
+    font-weight: 600;
+    color: var(--text);
+  }
+  .date-nav {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 50px;
+    padding: 4px 6px;
+  }
+  .date-nav button {
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: var(--muted);
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    transition: background .15s;
+  }
+  .date-nav button:hover { background: var(--surface2); color: var(--text); }
+  .date-nav .date-str {
+    font-size: 13px;
+    font-weight: 500;
+    padding: 0 6px;
+    color: var(--text);
+    white-space: nowrap;
+  }
+  .today-btn {
+    background: none;
+    border: 1px solid var(--border2);
+    border-radius: 50px;
+    padding: 5px 14px;
+    font-size: 12px;
+    cursor: pointer;
+    color: var(--muted);
+    font-family: 'DM Sans', sans-serif;
+    transition: all .15s;
+  }
+  .today-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .week-strip {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 4px;
+    margin-bottom: 20px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 10px;
+  }
+  .wday {
+    text-align: center;
+    padding: 6px 2px;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    transition: background .15s;
+  }
+  .wday:hover { background: var(--surface2); }
+  .wday.selected { background: var(--text); }
+  .wday.is-today { outline: 2px solid var(--accent); outline-offset: -2px; }
+  .wday .wday-name { font-size: 10px; font-family: 'DM Mono', monospace; color: var(--muted); letter-spacing: .5px; margin-bottom: 2px; text-transform: uppercase; }
+  .wday.selected .wday-name { color: rgba(255,255,255,0.6); }
+  .wday .wday-num { font-size: 15px; font-weight: 500; color: var(--text); }
+  .wday.selected .wday-num { color: #fff; }
+  .wday .wday-dot { width: 5px; height: 5px; border-radius: 50%; margin: 3px auto 0; background: transparent; }
+  .wday:not(.selected) .wday-dot.active { background: var(--accent); }
+  .wday.selected .wday-dot.active { background: rgba(255,255,255,0.7); }
+  .tabs {
+    display: flex;
+    gap: 2px;
+    margin-bottom: 20px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 50px;
+    padding: 4px;
+  }
+  .tab {
+    flex: 1;
+    text-align: center;
+    padding: 8px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    border-radius: 50px;
+    transition: all .2s;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .tab.active { background: var(--text); color: #fff; }
+  .section { margin-bottom: 20px; }
+  .section-head {
+    font-size: 11px;
+    font-family: 'DM Mono', monospace;
+    color: var(--muted);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .section-score { font-size: 11px; font-family: 'DM Mono', monospace; color: var(--accent); }
+  .check-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 11px 14px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    margin-bottom: 5px;
+    cursor: pointer;
+    transition: all .15s;
+    user-select: none;
+  }
+  .check-row:hover { border-color: var(--border2); }
+  .check-row.done { background: var(--accent-light); border-color: #b8d4b5; }
+  .check-box {
+    width: 22px;
+    height: 22px;
+    border-radius: 6px;
+    border: 1.5px solid var(--border2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    font-size: 12px;
+    color: transparent;
+    transition: all .15s;
+  }
+  .check-row.done .check-box { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .check-label { font-size: 14px; color: var(--text); flex: 1; }
+  .check-row.done .check-label { color: var(--accent-text); text-decoration: line-through; text-decoration-color: var(--accent); }
+  .check-emoji { font-size: 16px; width: 22px; text-align: center; flex-shrink: 0; }
+  .badge {
+    font-size: 11px;
+    font-weight: 500;
+    padding: 2px 9px;
+    border-radius: 20px;
+    white-space: nowrap;
+    font-family: 'DM Mono', monospace;
+  }
+  .badge-exam { background: var(--danger-light); color: var(--danger); }
+  .badge-essay { background: var(--purple-light); color: var(--purple); }
+  .badge-lesson { background: var(--blue-light); color: var(--blue); }
+  .badge-run { background: var(--accent-light); color: var(--accent-text); }
+  .badge-other { background: var(--surface2); color: var(--muted); }
+  .agenda-item {
+    display: flex;
+    gap: 10px;
+    padding: 11px 14px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    margin-bottom: 5px;
+    align-items: center;
+  }
+  .agenda-item.urgent { border-color: #f0b86e; }
+  .agenda-item.critical { border-color: #f09090; }
+  .agenda-time {
+    font-size: 12px;
+    font-family: 'DM Mono', monospace;
+    color: var(--muted);
+    min-width: 52px;
+    flex-shrink: 0;
+  }
+  .agenda-content { flex: 1; min-width: 0; }
+  .agenda-title { font-size: 14px; font-weight: 500; color: var(--text); }
+  .agenda-sub { font-size: 12px; color: var(--muted); margin-top: 1px; }
+  .del-btn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: var(--muted);
+    font-size: 14px;
+    padding: 2px 4px;
+    border-radius: 4px;
+    opacity: 0.5;
+    transition: opacity .15s;
+    line-height: 1;
+    flex-shrink: 0;
+  }
+  .del-btn:hover { opacity: 1; color: var(--danger); }
+  .add-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: transparent;
+    border: 1px dashed var(--border2);
+    border-radius: var(--radius);
+    padding: 10px 14px;
+    cursor: pointer;
+    color: var(--muted);
+    font-size: 13px;
+    width: 100%;
+    margin-top: 4px;
+    transition: all .15s;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .add-btn:hover { background: var(--surface); color: var(--text); }
+  .prog-row { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .prog-label { font-size: 13px; color: var(--text); flex: 1; }
+  .prog-val { font-size: 12px; font-family: 'DM Mono', monospace; color: var(--muted); min-width: 32px; text-align: right; }
+  .prog-bar { flex: 2; height: 6px; background: var(--surface2); border-radius: 10px; overflow: hidden; }
+  .prog-fill { height: 100%; border-radius: 10px; background: var(--accent); transition: width .4s ease; }
+  .prog-fill.warn { background: #e09030; }
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+    margin-bottom: 10px;
+  }
+  .stat-big { font-size: 32px; font-weight: 600; color: var(--text); line-height: 1; margin-bottom: 4px; }
+  .stat-label { font-size: 12px; font-family: 'DM Mono', monospace; color: var(--muted); letter-spacing: .5px; text-transform: uppercase; }
+  .stat-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.4);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+    padding: 20px;
+    backdrop-filter: blur(4px);
+  }
+  .modal {
+    background: var(--surface);
+    border-radius: 16px;
+    border: 1px solid var(--border);
+    padding: 24px;
+    width: 100%;
+    max-width: 400px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+    animation: modalIn .2s ease;
+  }
+  @keyframes modalIn { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:translateY(0); } }
+  .modal h3 { font-size: 17px; font-weight: 600; margin-bottom: 18px; color: var(--text); }
+  .form-row { margin-bottom: 14px; }
+  .form-row label { font-size: 12px; font-family: 'DM Mono', monospace; color: var(--muted); display: block; margin-bottom: 5px; letter-spacing: .5px; text-transform: uppercase; }
+  .form-row input, .form-row select {
+    width: 100%;
+    padding: 9px 12px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    font-size: 14px;
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    outline: none;
+    transition: border .15s;
+  }
+  .form-row input:focus, .form-row select:focus { border-color: var(--accent); }
+  .modal-btns { display: flex; gap: 8px; margin-top: 20px; justify-content: flex-end; }
+  .btn { padding: 9px 20px; border-radius: var(--radius-sm); font-size: 14px; cursor: pointer; border: 1px solid var(--border); background: transparent; color: var(--text); font-family: 'DM Sans', sans-serif; font-weight: 500; transition: all .15s; }
+  .btn:hover { background: var(--surface2); }
+  .btn-primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .btn-primary:hover { background: var(--accent-text); }
+  .empty { text-align: center; padding: 28px 20px; color: var(--muted); font-size: 13px; }
+  .empty .e-icon { font-size: 28px; margin-bottom: 8px; }
+  .tab-page { display: none; }
+  .tab-page.active { display: block; }
+  @media (max-width: 480px) {
+    .stat-grid { grid-template-columns: 1fr 1fr; }
+    .header { flex-direction: column; align-items: flex-start; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="header">
+    <div class="header-left">
+      <div class="app-name">Daily Logbook</div>
+      <div class="day-title" id="day-title">Today</div>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+      <button class="today-btn" onclick="goToday()">Today</button>
+      <div class="date-nav">
+        <button onclick="changeDay(-1)">&#8592;</button>
+        <div class="date-str" id="date-str"></div>
+        <button onclick="changeDay(1)">&#8594;</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="week-strip" id="week-strip"></div>
+
+  <div class="tabs">
+    <button class="tab active" id="tabt-daily" onclick="setTab('daily',this)">Daily log</button>
+    <button class="tab" id="tabt-agenda" onclick="setTab('agenda',this)">Agenda</button>
+    <button class="tab" id="tabt-overview" onclick="setTab('overview',this)">Overview</button>
+  </div>
+
+  <div class="tab-page active" id="tab-daily">
+    <div class="section">
+      <div class="section-head"><span>Habits</span><span class="section-score" id="habit-score"></span></div>
+      <div id="habits-list"></div>
+    </div>
+    <div class="section">
+      <div class="section-head">Study</div>
+      <div class="check-row" id="study-row" onclick="toggleStudy()">
+        <div class="check-box" id="study-box">&#10003;</div>
+        <span class="check-emoji">&#128218;</span>
+        <div class="check-label">Studied today</div>
+      </div>
+    </div>
+    <div class="section">
+      <div class="section-head">Sports</div>
+      <div id="sports-list"></div>
+      <button class="add-btn" onclick="openModal('sport')">+ Log sport activity</button>
+    </div>
+  </div>
+
+  <div class="tab-page" id="tab-agenda">
+    <div class="section">
+      <div class="section-head">Today's schedule</div>
+      <div id="agenda-today"></div>
+      <button class="add-btn" onclick="openModal('agenda')">+ Add lesson / event</button>
+    </div>
+    <div class="section" style="margin-top:8px">
+      <div class="section-head">Deadlines &amp; exams</div>
+      <div id="deadlines-list"></div>
+      <button class="add-btn" onclick="openModal('deadline')">+ Add exam / essay deadline</button>
+    </div>
+  </div>
+
+  <div class="tab-page" id="tab-overview">
+    <div class="stat-grid" id="stat-grid"></div>
+    <div class="section">
+      <div class="section-head">Habit progress — this week</div>
+      <div id="habit-progress"></div>
+    </div>
+    <div class="section">
+      <div class="section-head">Upcoming deadlines</div>
+      <div id="upcoming-deadlines"></div>
+    </div>
+  </div>
+
+</div>
+
+<div class="modal-overlay" id="modal-overlay" style="display:none" onclick="closeBg(event)">
+  <div class="modal">
+    <h3 id="modal-title">Add item</h3>
+    <div id="modal-body"></div>
+    <div class="modal-btns">
+      <button class="btn" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveModal()">Save</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const HABITS=[
+  {id:'steps',label:'10,000 steps',emoji:'&#128099;'},
+  {id:'water',label:'2L water',emoji:'&#128167;'},
+  {id:'nocola',label:'No cola',emoji:'&#128683;'},
+  {id:'nochips',label:'No chips',emoji:'&#129040;'},
+  {id:'shower',label:'Cold shower',emoji:'&#128703;'},
+  {id:'teeth',label:'Cleaned teeth',emoji:'&#129714;'},
+];
+const SPORT_OPTS=['Run','Gym','Cycling','Swimming','Football','Basketball','Walk','Other'];
+const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const DAYS_LONG=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const DAYS_SHORT=['SUN','MON','TUE','WED','THU','FRI','SAT'];
+
+let currentDate=new Date();currentDate.setHours(0,0,0,0);
+let data={},agendaItems=[],deadlines=[],modalType=null,currentTab='daily';
+
+function dk(d){return d.toISOString().slice(0,10);}
+function today(){let t=new Date();t.setHours(0,0,0,0);return t;}
+function getDay(d){const k=dk(d);if(!data[k])data[k]={habits:{},study:false,sports:[]};return data[k];}
+
+function load(){
+  try{
+    const d=localStorage.getItem('logbook_data');if(d)data=JSON.parse(d);
+    const a=localStorage.getItem('logbook_agenda');if(a)agendaItems=JSON.parse(a);
+    const dl=localStorage.getItem('logbook_deadlines');if(dl)deadlines=JSON.parse(dl);
+  }catch(e){}
+}
+function save(){
+  try{
+    localStorage.setItem('logbook_data',JSON.stringify(data));
+    localStorage.setItem('logbook_agenda',JSON.stringify(agendaItems));
+    localStorage.setItem('logbook_deadlines',JSON.stringify(deadlines));
+  }catch(e){}
+}
+
+function changeDay(n){currentDate.setDate(currentDate.getDate()+n);renderAll();}
+function goToday(){currentDate=today();renderAll();}
+
+function setTab(t,el){
+  currentTab=t;
+  document.querySelectorAll('.tab').forEach(e=>e.classList.remove('active'));
+  document.querySelectorAll('.tab-page').forEach(e=>e.classList.remove('active'));
+  document.getElementById('tab-'+t).classList.add('active');
+  el.classList.add('active');
+  if(t==='overview')renderOverview();
+}
+
+function renderHeader(){
+  const d=currentDate,isToday=dk(d)===dk(today());
+  document.getElementById('day-title').textContent=isToday?'Today':DAYS_LONG[d.getDay()];
+  document.getElementById('date-str').textContent=`${d.getDate()} ${MONTHS[d.getMonth()].slice(0,3)} ${d.getFullYear()}`;
+}
+
+function renderWeek(){
+  const start=new Date(currentDate);
+  start.setDate(start.getDate()-((start.getDay()+6)%7));
+  let html='';
+  for(let i=0;i<7;i++){
+    const d=new Date(start);d.setDate(start.getDate()+i);
+    const k=dk(d),sel=dk(d)===dk(currentDate),isTod=dk(d)===dk(today());
+    const hasData=data[k]&&(data[k].study||Object.values(data[k].habits||{}).some(v=>v)||(data[k].sports||[]).length>0);
+    html+=`<div class="wday${sel?' selected':''}${isTod?' is-today':''}" onclick="jumpTo('${k}')">
+      <div class="wday-name">${DAYS_SHORT[d.getDay()]}</div>
+      <div class="wday-num">${d.getDate()}</div>
+      <div class="wday-dot${hasData?' active':''}"></div>
+    </div>`;
+  }
+  document.getElementById('week-strip').innerHTML=html;
+}
+
+function jumpTo(k){currentDate=new Date(k);currentDate.setHours(0,0,0,0);renderAll();}
+
+function renderHabits(){
+  const day=getDay(currentDate);let done=0,html='';
+  HABITS.forEach(h=>{
+    const checked=!!day.habits[h.id];if(checked)done++;
+    html+=`<div class="check-row${checked?' done':''}" onclick="toggleHabit('${h.id}')">
+      <div class="check-box">&#10003;</div>
+      <span class="check-emoji">${h.emoji}</span>
+      <div class="check-label">${h.label}</div>
+    </div>`;
+  });
+  document.getElementById('habits-list').innerHTML=html;
+  document.getElementById('habit-score').textContent=done+' / '+HABITS.length;
+}
+
+function toggleHabit(id){const day=getDay(currentDate);day.habits[id]=!day.habits[id];save();renderAll();}
+
+function renderStudy(){
+  const day=getDay(currentDate),row=document.getElementById('study-row'),box=document.getElementById('study-box');
+  if(day.study){row.classList.add('done');box.style.cssText='background:var(--accent);border-color:var(--accent);color:#fff';}
+  else{row.classList.remove('done');box.style.cssText='color:transparent';}
+}
+
+function toggleStudy(){const day=getDay(currentDate);day.study=!day.study;save();renderAll();}
+
+function renderSports(){
+  const day=getDay(currentDate);let html='';
+  (day.sports||[]).forEach((s,i)=>{
+    html+=`<div class="check-row done" style="cursor:default">
+      <div class="check-box" style="background:var(--accent);border-color:var(--accent);color:#fff">&#10003;</div>
+      <span class="check-emoji">&#127939;</span>
+      <div class="check-label">${s.type}${s.detail?' &#8212; '+s.detail:''}</div>
+      <span class="badge badge-run">${s.type}</span>
+      <button class="del-btn" onclick="removeSport(${i})">&#10005;</button>
+    </div>`;
+  });
+  if(!day.sports||!day.sports.length)html='<div class="empty"><div class="e-icon">&#127939;</div>No sport logged yet today</div>';
+  document.getElementById('sports-list').innerHTML=html;
+}
+
+function removeSport(i){const day=getDay(currentDate);day.sports.splice(i,1);save();renderAll();}
+
+function renderAgendaToday(){
+  const k=dk(currentDate);
+  const items=(agendaItems||[]).filter(a=>a.date===k).sort((a,b)=>a.time.localeCompare(b.time));
+  let html='';
+  const typeMap={lesson:'badge-lesson',exam:'badge-exam',essay:'badge-essay',other:'badge-other'};
+  items.forEach((a,i)=>{
+    html+=`<div class="agenda-item">
+      <div class="agenda-time">${a.time||'&#8212;'}</div>
+      <div class="agenda-content">
+        <div class="agenda-title">${a.title}</div>
+        ${a.note?`<div class="agenda-sub">${a.note}</div>`:''}
+      </div>
+      <span class="badge ${typeMap[a.type]||'badge-other'}">${a.type}</span>
+      <button class="del-btn" onclick="removeAgenda(${i})">&#10005;</button>
+    </div>`;
+  });
+  if(!items.length)html='<div class="empty"><div class="e-icon">&#128197;</div>Nothing scheduled today</div>';
+  document.getElementById('agenda-today').innerHTML=html;
+}
+
+function removeAgenda(localIdx){
+  const k=dk(currentDate),todayItems=agendaItems.filter(a=>a.date===k);
+  const item=todayItems[localIdx],gi=agendaItems.indexOf(item);
+  if(gi>-1)agendaItems.splice(gi,1);
+  save();renderAll();
+}
+
+function renderDeadlines(){
+  const sorted=[...deadlines].sort((a,b)=>a.date.localeCompare(b.date));
+  let html='';
+  const typeMap={exam:'badge-exam','essay deadline':'badge-essay',other:'badge-other'};
+  sorted.forEach((d,i)=>{
+    const dl=Math.ceil((new Date(d.date)-today())/86400000);
+    const uc=dl>=0&&dl<=3?'critical':dl>=0&&dl<=7?'urgent':'';
+    const ts=dl<0?'Past':dl===0?'Today!':dl===1?'Tomorrow':dl+'d left';
+    const tc=dl<=0?'var(--danger)':dl<=3?'#c05010':dl<=7?'var(--warn)':'var(--muted)';
+    html+=`<div class="agenda-item ${uc}">
+      <div class="agenda-time" style="color:${tc};font-weight:500">${ts}</div>
+      <div class="agenda-content">
+        <div class="agenda-title">${d.title}</div>
+        <div class="agenda-sub">${d.date}</div>
+      </div>
+      <span class="badge ${typeMap[d.type]||'badge-other'}">${d.type}</span>
+      <button class="del-btn" onclick="removeDeadline(${i})">&#10005;</button>
+    </div>`;
+  });
+  if(!sorted.length)html='<div class="empty"><div class="e-icon">&#128203;</div>No deadlines added yet</div>';
+  document.getElementById('deadlines-list').innerHTML=html;
+}
+
+function removeDeadline(i){deadlines.splice(i,1);save();renderAll();}
+
+function renderOverview(){
+  const start=new Date(currentDate);
+  start.setDate(start.getDate()-((start.getDay()+6)%7));
+  let totalDone=0,maxTotal=0,studyDays=0,sportDays=0;
+  const hc={};HABITS.forEach(h=>hc[h.id]=0);
+  for(let i=0;i<7;i++){
+    const d=new Date(start);d.setDate(start.getDate()+i);
+    const day=data[dk(d)];maxTotal+=HABITS.length+1;
+    if(day){
+      HABITS.forEach(h=>{if(day.habits&&day.habits[h.id]){totalDone++;hc[h.id]++;}});
+      if(day.study){totalDone++;studyDays++;}
+      if(day.sports&&day.sports.length)sportDays++;
+    }
+  }
+  const pct=maxTotal>0?Math.round(totalDone/maxTotal*100):0;
+  document.getElementById('stat-grid').innerHTML=`
+    <div class="stat-card"><div class="stat-big">${pct}%</div><div class="stat-label">Weekly score</div></div>
+    <div class="stat-card"><div class="stat-big">${studyDays}/7</div><div class="stat-label">Study days</div></div>
+    <div class="stat-card"><div class="stat-big">${sportDays}/7</div><div class="stat-label">Sport days</div></div>`;
+  let phtml='';
+  HABITS.forEach(h=>{
+    const cnt=hc[h.id],p=Math.round(cnt/7*100);
+    phtml+=`<div class="prog-row">
+      <div class="prog-label">${h.emoji} ${h.label}</div>
+      <div class="prog-bar"><div class="prog-fill${cnt<4?' warn':''}" style="width:${p}%"></div></div>
+      <div class="prog-val">${cnt}/7</div>
+    </div>`;
+  });
+  document.getElementById('habit-progress').innerHTML=phtml;
+  const upcoming=[...deadlines].filter(d=>{const dl=Math.ceil((new Date(d.date)-today())/86400000);return dl>=0&&dl<=30;})
+    .sort((a,b)=>a.date.localeCompare(b.date)).slice(0,5);
+  const typeMap={exam:'badge-exam','essay deadline':'badge-essay',other:'badge-other'};
+  let uhtml='';
+  upcoming.forEach(d=>{
+    const dl=Math.ceil((new Date(d.date)-today())/86400000);
+    uhtml+=`<div class="agenda-item${dl<=3?' critical':dl<=7?' urgent':''}">
+      <div class="agenda-time" style="color:${dl<=3?'var(--danger)':dl<=7?'var(--warn)':'var(--muted)'};font-weight:500">${dl===0?'Today!':dl+'d'}</div>
+      <div class="agenda-content"><div class="agenda-title">${d.title}</div><div class="agenda-sub">${d.date}</div></div>
+      <span class="badge ${typeMap[d.type]||'badge-other'}">${d.type}</span>
+    </div>`;
+  });
+  if(!uhtml)uhtml='<div class="empty"><div class="e-icon">&#9989;</div>No upcoming deadlines in 30 days</div>';
+  document.getElementById('upcoming-deadlines').innerHTML=uhtml;
+}
+
+function openModal(type){
+  modalType=type;
+  document.getElementById('modal-overlay').style.display='flex';
+  const titles={sport:'Log sport activity',agenda:'Add agenda item',deadline:'Add exam / deadline'};
+  document.getElementById('modal-title').textContent=titles[type]||'Add item';
+  let body='';
+  if(type==='sport'){
+    body=`<div class="form-row"><label>Sport type</label>
+      <select id="m-type">${SPORT_OPTS.map(s=>`<option>${s}</option>`).join('')}</select></div>
+      <div class="form-row"><label>Details (optional)</label>
+      <input type="text" id="m-detail" placeholder="e.g. 5.2km in 28 min"></div>`;
+  }else if(type==='agenda'){
+    body=`<div class="form-row"><label>Title</label>
+      <input type="text" id="m-title" placeholder="e.g. Math lesson"></div>
+      <div class="form-row"><label>Type</label>
+      <select id="m-type"><option value="lesson">Lesson</option><option value="exam">Exam</option><option value="essay">Essay</option><option value="other">Other</option></select></div>
+      <div class="form-row"><label>Time</label>
+      <input type="time" id="m-time" value="09:00"></div>
+      <div class="form-row"><label>Note (optional)</label>
+      <input type="text" id="m-note" placeholder="e.g. Room 204, chapter 5"></div>`;
+  }else if(type==='deadline'){
+    body=`<div class="form-row"><label>Title</label>
+      <input type="text" id="m-title" placeholder="e.g. History essay"></div>
+      <div class="form-row"><label>Type</label>
+      <select id="m-type"><option value="exam">Exam</option><option value="essay deadline">Essay deadline</option><option value="other">Other</option></select></div>
+      <div class="form-row"><label>Due date</label>
+      <input type="date" id="m-date" value="${dk(currentDate)}"></div>`;
+  }
+  document.getElementById('modal-body').innerHTML=body;
+  setTimeout(()=>{const t=document.getElementById('m-title');if(t)t.focus();},50);
+}
+
+function closeBg(e){if(e.target===e.currentTarget)closeModal();}
+function closeModal(){document.getElementById('modal-overlay').style.display='none';modalType=null;}
+
+function saveModal(){
+  if(modalType==='sport'){
+    const t=document.getElementById('m-type').value,d=document.getElementById('m-detail').value;
+    const day=getDay(currentDate);if(!day.sports)day.sports=[];
+    day.sports.push({type:t,detail:d});
+  }else if(modalType==='agenda'){
+    const title=(document.getElementById('m-title').value||'').trim();if(!title)return;
+    agendaItems.push({title,type:document.getElementById('m-type').value,time:document.getElementById('m-time').value,note:document.getElementById('m-note').value,date:dk(currentDate)});
+  }else if(modalType==='deadline'){
+    const title=(document.getElementById('m-title').value||'').trim();if(!title)return;
+    deadlines.push({title,type:document.getElementById('m-type').value,date:document.getElementById('m-date').value});
+  }
+  save();closeModal();renderAll();if(currentTab==='overview')renderOverview();
+}
+
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal();});
+
+function renderAll(){
+  renderHeader();renderWeek();renderHabits();renderStudy();renderSports();renderAgendaToday();renderDeadlines();
+  if(currentTab==='overview')renderOverview();
+}
+
+load();renderAll();
+</script>
+</body>
+</html>
